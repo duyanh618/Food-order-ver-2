@@ -1,0 +1,159 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: food-platform-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres123}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - food-net
+
+  user-service:
+    build:
+      context: ../backend/user-service
+    container_name: food-user-service
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres123}
+      JWT_SECRET: ${JWT_SECRET:-ChangeThisToAStrongSecretKeyAtLeast32CharactersLong!}
+      JWT_ISSUER: ${JWT_ISSUER:-https://food-ordering-platform.local}
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - food-net
+
+  product-service:
+    build:
+      context: ../backend/product-service
+    container_name: food-product-service
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres123}
+      JWT_SECRET: ${JWT_SECRET:-ChangeThisToAStrongSecretKeyAtLeast32CharactersLong!}
+      JWT_ISSUER: ${JWT_ISSUER:-https://food-ordering-platform.local}
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - food-net
+
+  order-service:
+    build:
+      context: ../backend/order-service
+    container_name: food-order-service
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres123}
+      PRODUCT_SERVICE_URL: http://product-service:8082
+      JWT_SECRET: ${JWT_SECRET:-ChangeThisToAStrongSecretKeyAtLeast32CharactersLong!}
+      JWT_ISSUER: ${JWT_ISSUER:-https://food-ordering-platform.local}
+    ports:
+      - "8083:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      product-service:
+        condition: service_started
+    networks:
+      - food-net
+
+  ai-chatbot-service:
+    build:
+      context: ../backend/ai-chatbot-service
+    container_name: food-ai-chatbot-service
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres123}
+      PRODUCT_SERVICE_URL: http://product-service:8082
+      JWT_SECRET: ${JWT_SECRET:-ChangeThisToAStrongSecretKeyAtLeast32CharactersLong!}
+      JWT_ISSUER: ${JWT_ISSUER:-https://food-ordering-platform.local}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    ports:
+      - "8084:8084"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      product-service:
+        condition: service_started
+    networks:
+      - food-net
+
+  api-gateway:
+    build:
+      context: ../backend/api-gateway
+    container_name: food-api-gateway
+    environment:
+      USER_SERVICE_URL: http://user-service:8081
+      PRODUCT_SERVICE_URL: http://product-service:8082
+      ORDER_SERVICE_URL: http://order-service:8083
+      AI_SERVICE_URL: http://ai-chatbot-service:8084
+      CORS_ORIGINS: http://localhost:3000,http://localhost:5173,http://127.0.0.1:3000,http://127.0.0.1:5173
+      JWT_SECRET: ${JWT_SECRET:-ChangeThisToAStrongSecretKeyAtLeast32CharactersLong!}
+      JWT_ISSUER: ${JWT_ISSUER:-https://food-ordering-platform.local}
+    ports:
+      - "8080:8080"
+    depends_on:
+      - user-service
+      - product-service
+      - order-service
+      - ai-chatbot-service
+    networks:
+      - food-net
+
+  customer-web:
+    build:
+      context: ../frontend/customer-web
+      args:
+        VITE_API_BASE_URL: http://localhost:8080
+    container_name: food-customer-web
+    ports:
+      - "3000:80"
+    depends_on:
+      - api-gateway
+    networks:
+      - food-net
+
+  admin-dashboard:
+    build:
+      context: ../frontend/admin-dashboard
+      args:
+        VITE_API_BASE_URL: http://localhost:8080
+    container_name: food-admin-dashboard
+    ports:
+      - "5173:80"
+    depends_on:
+      - api-gateway
+    networks:
+      - food-net
+
+volumes:
+  postgres_data:
+
+networks:
+  food-net:
+    driver: bridge

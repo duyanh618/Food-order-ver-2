@@ -1,0 +1,77 @@
+{
+  "info": {
+    "name": "Food Platform - Product Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8082" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "List Products (Paginated)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/products?page=0&size=12"
+      }
+    },
+    {
+      "name": "Search Products by Name",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/products/search?name=cay"
+      }
+    },
+    {
+      "name": "List Categories",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/categories"
+      }
+    },
+    {
+      "name": "Get Products by Category",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/categories/1/products"
+      }
+    },
+    {
+      "name": "Export Product Knowledge (For AI RAG)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/products/knowledge"
+      }
+    },
+    {
+      "name": "Create Category (MANAGER/ADMIN)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/categories",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Món Tráng Miệng\",\n  \"description\": \"Chè, bánh ngọt và trái cây tươi\",\n  \"active\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "Create Product (MANAGER/ADMIN)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"categoryId\": 1,\n  \"name\": \"Bún Thái Hải Sản Cay\",\n  \"description\": \"Bún Thái chua cay đậm đà với tôm mực tươi\",\n  \"price\": 68000,\n  \"imageUrl\": \"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600\",\n  \"active\": true,\n  \"featured\": true\n}"
+        }
+      }
+    }
+  ]
+}

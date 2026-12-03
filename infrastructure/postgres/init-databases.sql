@@ -1,0 +1,7 @@
+CREATE DATABASE user_db;
+CREATE DATABASE product_db;
+CREATE DATABASE order_db;
+CREATE DATABASE ai_db;
+
+\c ai_db;
+CREATE EXTENSION IF NOT EXISTS vector;

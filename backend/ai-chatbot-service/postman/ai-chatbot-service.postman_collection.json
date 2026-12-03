@@ -1,0 +1,52 @@
+{
+  "info": {
+    "name": "Food Platform - AI Chatbot RAG Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8084" },
+    { "key": "token", "value": "" },
+    { "key": "sessionId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "AI Service Health & Vector Stats",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/ai/health"
+      }
+    },
+    {
+      "name": "Reindex Knowledge Base from Product Service (MANAGER/ADMIN)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/ai/knowledge/reindex"
+      }
+    },
+    {
+      "name": "Chat - Spicy Dinner Under 100k",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/ai/chat",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Tôi muốn món cay, dưới 100.000 đồng, phù hợp ăn tối thì nên chọn gì?\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Get Chat Session History",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/ai/sessions/{{sessionId}}/messages"
+      }
+    }
+  ]
+}

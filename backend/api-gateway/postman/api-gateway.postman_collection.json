@@ -1,0 +1,70 @@
+{
+  "info": {
+    "name": "Food Platform - API Gateway (Port 8080)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gatewayUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "sessionId", "value": "guest-demo-session" }
+  ],
+  "item": [
+    {
+      "name": "1. Aggregated System Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/gateway/health"
+      }
+    },
+    {
+      "name": "2. Login via Gateway -> User Service",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{gatewayUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"khach1@foodplatform.local\",\n  \"password\": \"Customer@123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "3. Browse Menu via Gateway -> Product Service",
+      "request": {
+        "method": "GET",
+        "url": "{{gatewayUrl}}/api/products?page=0&size=10"
+      }
+    },
+    {
+      "name": "4. Add Item to Guest Cart via Gateway -> Order Service",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Session-Id", "value": "{{sessionId}}" }
+        ],
+        "url": "{{gatewayUrl}}/api/cart/items",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"quantity\": 2\n}"
+        }
+      }
+    },
+    {
+      "name": "5. Ask AI Menu Assistant via Gateway -> AI Service",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{gatewayUrl}}/api/ai/chat",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Gợi ý món cay dưới 100k ăn tối\"\n}"
+        }
+      }
+    }
+  ]
+}
